@@ -1,0 +1,30 @@
+name: Build PS4 PKG
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:  # Botón manual en Actions
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: openorbis/openorbis-toolchain:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          apt-get update && apt-get install -y make
+
+      - name: Build PKG
+        working-directory: ./ps4-app
+        run: |
+          make check-toolchain
+          make pkg
+
+      - name: Upload PKG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps4-ai-assistant-pkg
+          path: ps4-app/build/*.pkg

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paramsfo>
+  <param key="TITLE_ID" fmt="utf8" max_len="16">AIAS00001</param>
+  <param key="TITLE" fmt="utf8" max_len="128">PS4 AI Assistant</param>
+  <param key="TITLE_ES" fmt="utf8" max_len="128">Asistente IA PS4</param>
+  <param key="TITLE_EN" fmt="utf8" max_len="128">PS4 AI Assistant</param>
+  <param key="VERSION" fmt="utf8" max_len="16">01.00</param>
+  <param key="APP_VER" fmt="utf8" max_len="16">01.00</param>
+  <param key="CATEGORY" fmt="int32" max_len="4">0</param>
+  <param key="PARENTAL_LEVEL" fmt="int32" max_len="4">1</param>
+  <param key="ATTRIBUTE" fmt="int32" max_len="4">0</param>
+  <param key="CONTENT_ID" fmt="utf8" max_len="48">UP0001-AIAS00001_00-PS4AIASST0000000</param>
+  <param key="ST_TITLE" fmt="utf8" max_len="128">PS4 AI Assistant</param>
+  <param key="ST_TITLE_ES" fmt="utf8" max_len="128">Asistente IA PS4</param>
+  <param key="ST_TITLE_EN" fmt="utf8" max_len="128">PS4 AI Assistant</param>
+  <param key="SYSTEM_VER" fmt="utf8" max_len="16">14.00</param>
+  <param key="LICENSE" fmt="utf8" max_len="512">Homebrew application for educational purposes. Uses OpenOrbis SDK.</param>
+</paramsfo>
