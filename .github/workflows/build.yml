@@ -8,48 +8,19 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Use the official OpenOrbis toolchain image from GHCR (no rate limits)
+    container:
+      image: ghcr.io/openorbis/openorbis-toolchain:latest
+      options: --user root
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install base dependencies
-        run: |
-          sudo apt-get update && sudo apt-get install -y make curl tar xz-utils
-
-      - name: Download and extract OpenOrbis Toolchain (Linux)
-        run: |
-          cd /tmp
-          # Download Linux toolchain from release
-          curl -L -o toolchain.tar.gz https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.5/toolchain-llvm-18.tar.gz
-          tar -xzf toolchain.tar.gz
-          # The extracted folder is OpenOrbis/PS4Toolchain with bin/linux/
-          sudo mkdir -p /opt/openorbis
-          sudo cp -r OpenOrbis/PS4Toolchain/* /opt/openorbis/
-          # The linux binaries are in bin/linux/
-          ls -la /opt/openorbis/bin/linux/
-          echo "OPENORBIS=/opt/openorbis" >> $GITHUB_ENV
-          echo "/opt/openorbis/bin/linux" >> $GITHUB_PATH
-
-      - name: Download prebuilt PS4 libraries (SDL2, SDL2_ttf, freetype, libpng, zlib)
-        run: |
-          # Create lib/include dirs
-          sudo mkdir -p /opt/openorbis/usr/lib /opt/openorbis/usr/include
-          
-          # Download prebuilt libraries from PacBrew artifacts or build them
-          # For simplicity, use the libraries included in the toolchain if present
-          # Otherwise download from known sources
-          if [ -d "/opt/openorbis/usr/lib" ] && [ "$(ls -A /opt/openorbis/usr/lib)" ]; then
-            echo "Libraries already present in toolchain"
-            ls -la /opt/openorbis/usr/lib/
-          else
-            echo "WARNING: No prebuilt libraries found, build may fail"
-          fi
+      - name: Install make
+        run: apt-get update && apt-get install -y make
 
       - name: Build PKG
         working-directory: ./ps4-app
-        env:
-          OPENORBIS: /opt/openorbis
         run: |
-          export PATH="/opt/openorbis/bin/linux:$PATH"
           make check-toolchain
           make pkg
 
