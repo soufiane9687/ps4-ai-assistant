@@ -3,22 +3,38 @@ name: Build PS4 PKG
 on:
   push:
     branches: [main]
-  workflow_dispatch:  # Botón manual en Actions
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: openorbis/openorbis-toolchain:latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install dependencies
+      - name: Install base dependencies
         run: |
-          apt-get update && apt-get install -y make
+          sudo apt-get update && sudo apt-get install -y make curl gnupg software-properties-common
+
+      - name: Install PacBrew (PS4 package manager)
+        run: |
+          curl -fsSL https://pacbrew.github.io/pacbrew.gpg | sudo gpg --dearmor -o /usr/share/keyrings/pacbrew.gpg
+          echo "deb [signed-by=/usr/share/keyrings/pacbrew.gpg] https://pacbrew.github.io/repo/ stable main" | sudo tee /etc/apt/sources.list.d/pacbrew.list
+          sudo apt-get update
+          sudo apt-get install -y pacbrew
+
+      - name: Install OpenOrbis Toolchain + PS4 libraries via PacBrew
+        run: |
+          pacbrew install openorbis-toolchain sdl2 sdl2_ttf freetype libpng zlib
+
+      - name: Setup environment
+        run: |
+          echo "OPENORBIS=/opt/openorbis" >> $GITHUB_ENV
+          echo "/opt/openorbis/bin" >> $GITHUB_PATH
 
       - name: Build PKG
         working-directory: ./ps4-app
+        env:
+          OPENORBIS: /opt/openorbis
         run: |
           make check-toolchain
           make pkg
