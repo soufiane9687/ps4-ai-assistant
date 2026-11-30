@@ -6,21 +6,71 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  build-toolchain:
     runs-on: ubuntu-latest
-    # Use the official OpenOrbis toolchain image from GHCR (no rate limits)
-    container:
-      image: ghcr.io/openorbis/openorbis-toolchain:latest
-      options: --user root
+    timeout-minutes: 15
+    steps:
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y \
+            git cmake ninja-build python3 python3-pip \
+            build-essential libssl-dev zlib1g-dev \
+            libxml2-dev libffi-dev libedit-dev \
+            clang-15 lld-15 llvm-15-dev
+
+      - name: Clone OpenOrbis toolchain
+        run: |
+          git clone --depth 1 https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain.git /tmp/openorbis
+          cd /tmp/openorbis
+
+      - name: Build toolchain
+        run: |
+          cd /tmp/openorbis
+          # The build script compiles clang + all PS4 libraries
+          ./build.sh
+          
+      - name: Install toolchain to /opt/openorbis
+        run: |
+          sudo mkdir -p /opt/openorbis
+          sudo cp -r /tmp/openorbis/build/install/* /opt/openorbis/
+          ls -la /opt/openorbis/bin/
+          ls -la /opt/openorbis/usr/lib/
+
+      - name: Cache toolchain
+        uses: actions/cache@v4
+        with:
+          path: /opt/openorbis
+          key: openorbis-toolchain-${{ runner.os }}-${{ hashFiles('/tmp/openorbis/build.sh') }}
+          restore-keys: |
+            openorbis-toolchain-${{ runner.os }}-
+
+  build-pkg:
+    runs-on: ubuntu-latest
+    needs: build-toolchain
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install make
-        run: apt-get update && apt-get install -y make
+      - name: Restore toolchain cache
+        uses: actions/cache@v4
+        with:
+          path: /opt/openorbis
+          key: openorbis-toolchain-${{ runner.os }}-${{ hashFiles('/tmp/openorbis/build.sh') }}
+          restore-keys: |
+            openorbis-toolchain-${{ runner.os }}-
+
+      - name: Verify toolchain
+        run: |
+          export PATH="/opt/openorbis/bin:$PATH"
+          clang --version
+          create-eboot --version
+          create-gp4 --version
 
       - name: Build PKG
         working-directory: ./ps4-app
+        env:
+          OPENORBIS: /opt/openorbis
         run: |
+          export PATH="/opt/openorbis/bin:$PATH"
           make check-toolchain
           make pkg
 
